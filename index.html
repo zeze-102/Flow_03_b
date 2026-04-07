@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TotalSpace v2 — 미리보기 플로우</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--black:#1A1A1A;--gray-900:#2C2C2C;--gray-700:#555;--gray-500:#888;--gray-300:#C4C4C4;--gray-200:#E0E0E0;--gray-100:#F2F2F2;--white:#FFF;--font:'Noto Sans KR',-apple-system,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--gray-100);font-family:var(--font);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px 40px;-webkit-font-smoothing:antialiased}
+.page-header{text-align:center;margin-bottom:16px}
+.page-header h1{font-size:11px;font-weight:500;color:var(--gray-500);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+.page-header h2{font-size:18px;font-weight:600;color:var(--black)}
+.scene-nav{display:flex;gap:3px;margin-bottom:14px;flex-wrap:wrap;max-width:380px;justify-content:center}
+.sn-dot{padding:4px 7px;border-radius:14px;font-size:8px;font-weight:500;cursor:pointer;border:1px solid var(--gray-200);background:var(--white);color:var(--gray-500);transition:all 0.2s;white-space:nowrap}
+.sn-dot.on{background:var(--black);color:var(--white);border-color:var(--black)}
+.sn-dot.done{background:var(--gray-200);color:var(--gray-700)}
+.phone{width:320px;border-radius:32px;background:var(--black);padding:6px;box-shadow:0 24px 80px rgba(0,0,0,0.18);position:relative}
+.phone-inner{border-radius:26px;overflow:hidden;background:var(--white);display:flex;flex-direction:column;height:660px;position:relative}
+.nav-bar{display:flex;align-items:center;padding:8px 14px 6px;background:var(--white);z-index:25;min-height:38px;border-bottom:1px solid var(--gray-100)}
+.back-btn{width:28px;height:28px;border-radius:50%;border:1px solid var(--gray-200);background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.back-btn:hover{background:var(--gray-100)}
+.back-btn svg{width:13px;height:13px;stroke:var(--black);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav-title{flex:1;text-align:center;font-size:11px;font-weight:500;color:var(--gray-500);margin-right:28px}
+.screen-area{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.scroll-wrap{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.scroll-wrap::-webkit-scrollbar{display:none}
+.story-tag{display:inline-block;font-size:10px;font-weight:600;color:var(--gray-500);background:var(--gray-100);padding:3px 8px;border-radius:4px;margin-bottom:8px}
+.story-headline{font-size:20px;font-weight:700;color:var(--black);line-height:1.35;margin-bottom:8px}
+.story-lead{font-size:13px;color:var(--gray-700);line-height:1.65}
+.story-lead em{font-style:normal;color:var(--black);font-weight:500}
+.story-section{padding:18px}
+.story-section .sd{width:24px;height:2px;background:var(--gray-200);margin:0 0 12px}
+.story-section h3{font-size:15px;font-weight:700;color:var(--black);line-height:1.4;margin-bottom:6px}
+.story-section p{font-size:13px;color:var(--gray-700);line-height:1.65}
+.story-section p em{font-style:normal;color:var(--black);font-weight:500}
+.story-quote{margin:0 18px;padding:12px 14px;border-left:3px solid var(--black);background:var(--gray-100);border-radius:0 8px 8px 0;font-size:13px;font-weight:500;color:var(--black);line-height:1.5;font-style:italic}
+.pcard{margin:0 18px;padding:12px 14px;background:var(--gray-100);border-radius:10px;display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.pcard.dark{background:var(--black);color:var(--white)}
+.pcard .pc-i{width:40px;height:40px;border-radius:8px;background:var(--gray-200);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--gray-700);flex-shrink:0}
+.pcard.dark .pc-i{background:rgba(255,255,255,0.12);color:var(--white)}
+.pcard .pc-n{font-size:12px;font-weight:600}
+.pcard .pc-t{font-size:10px;color:var(--gray-500)}
+.pcard.dark .pc-t{color:var(--gray-300)}
+.pcard .pc-p{font-size:12px;font-weight:600;flex-shrink:0}
+.s1-space{height:200px;background:var(--gray-100);position:relative;overflow:hidden}
+.s1-prod{position:absolute;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:600;z-index:2}
+.s1-prod.mp{background:var(--black);color:var(--white);box-shadow:0 2px 8px rgba(0,0,0,0.12)}
+.s1-prod.sp{background:var(--white);color:var(--gray-700);border:1px solid var(--gray-200)}
+.s1-prod .pt{font-size:8px;opacity:0.6;margin-top:1px}
+.set-bar{padding:8px 14px;background:var(--gray-100);display:flex;justify-content:space-between;align-items:center;font-size:11px}
+.set-bar b{color:var(--black)}
+.set-bar .sp{font-size:13px;font-weight:700;color:var(--black)}
+.set-bar .so{font-size:10px;color:var(--gray-300);text-decoration:line-through;margin-right:4px}
+.sel-section{padding:12px 16px 0}
+.sel-section-title{font-size:14px;font-weight:700;color:var(--black);margin-bottom:10px}
+.inline-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.inline-label{font-size:11px;font-weight:600;color:var(--gray-500);width:36px;flex-shrink:0}
+.mini-chips{display:flex;gap:4px;flex:1}
+.mini-chip{padding:6px 0;border-radius:6px;border:1.5px solid var(--gray-200);font-size:12px;font-weight:500;color:var(--gray-700);cursor:pointer;background:var(--white);font-family:var(--font);text-align:center;flex:1}
+.mini-chip.active{background:var(--black);color:var(--white);border-color:var(--black)}
+.mini-tabs{display:flex;border-radius:6px;overflow:hidden;border:1.5px solid var(--gray-200);flex:1}
+.mini-tab{flex:1;padding:6px;text-align:center;font-size:12px;font-weight:500;color:var(--gray-500);cursor:pointer;background:var(--white);font-family:var(--font);border:none}
+.mini-tab.active{background:var(--black);color:var(--white)}
+.fp-wrap{margin:10px 16px;border-radius:10px;overflow:hidden;border:1.5px solid var(--gray-200)}
+.fp-head{padding:6px 10px;background:var(--gray-100);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--gray-200);font-size:10px}
+.fp-head b{color:var(--black);font-weight:600}
+.fp-svg{padding:8px;display:flex;justify-content:center;background:var(--white)}
+.fp-svg svg{width:100%;max-height:200px}
+.canvas-wrap{flex:1;background:#eae7e0;position:relative;overflow:hidden;touch-action:none;min-height:0}
+.canvas-wrap canvas{width:100%!important;height:100%!important;display:block}
+.space-label{position:absolute;top:6px;left:8px;font-size:9px;font-weight:500;color:var(--gray-700);background:rgba(255,255,255,0.85);padding:2px 7px;border-radius:6px;z-index:5;pointer-events:none}
+.loading-screen{position:absolute;inset:0;background:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20}
+.loading-spinner{width:36px;height:36px;border:3px solid var(--gray-200);border-top-color:var(--black);border-radius:50%;animation:spin 0.8s linear infinite;margin-bottom:14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ls{font-size:11px;color:var(--gray-500);text-align:center;margin-bottom:3px;transition:all 0.3s}
+.ls.on{color:var(--black);font-weight:600}
+.ls.dn{color:var(--gray-300)}
+.lprog{width:140px;height:3px;background:var(--gray-200);border-radius:2px;margin-top:10px;overflow:hidden}
+.lbar{height:100%;background:var(--black);border-radius:2px;transition:width 0.5s}
+.preset-swipe{display:flex;gap:6px;padding:8px 14px;background:var(--white);border-top:1px solid var(--gray-100);overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.preset-swipe::-webkit-scrollbar{display:none}
+.preset-card{flex-shrink:0;width:120px;padding:8px;border-radius:8px;border:1.5px solid var(--gray-200);background:var(--white);cursor:pointer;transition:all 0.15s}
+.preset-card.active{border-color:var(--black);background:var(--gray-100)}
+.preset-card .pk-name{font-size:10px;font-weight:600;color:var(--black);margin-bottom:2px}
+.preset-card .pk-style{font-size:8px;color:var(--gray-500);margin-bottom:3px}
+.preset-card .pk-items{display:flex;gap:2px;flex-wrap:wrap}
+.preset-card .pk-items span{font-size:7px;padding:1px 3px;border-radius:3px;background:var(--gray-100);color:var(--gray-500)}
+.preset-card.active .pk-items span{background:var(--black);color:var(--white)}
+.bottom-panel{background:var(--white);border-top:1px solid var(--gray-100);padding:8px 12px;flex-shrink:0}
+.panel-title{font-size:10px;color:var(--gray-500);font-weight:500;margin-bottom:5px;display:flex;align-items:center;gap:5px}
+.badge{font-size:8px;background:var(--gray-100);color:var(--black);padding:2px 5px;border-radius:5px;font-weight:600}
+.badge.bk{background:var(--black);color:var(--white)}
+.schips{display:flex;gap:4px}
+.schip{flex:1;padding:5px;border-radius:6px;background:var(--gray-100);text-align:center;font-size:10px;font-weight:500;color:var(--gray-700);display:flex;align-items:center;justify-content:center;gap:3px}
+.schip .ck{width:11px;height:11px;border-radius:50%;background:var(--black);color:var(--white);font-size:7px;display:flex;align-items:center;justify-content:center}
+.sub-set{border-radius:10px;border:1.5px solid var(--gray-200);padding:6px;transition:border-color 0.2s;cursor:pointer}
+.sub-set.all-sel{border-color:var(--black)}
+.top-toolbar{display:flex;align-items:center;justify-content:space-between;padding:4px 10px;background:var(--white);border-bottom:1px solid var(--gray-100);flex-shrink:0}
+.tb-space{font-size:9px;color:var(--gray-500);font-weight:500;display:flex;align-items:center;gap:3px}
+.tb-space svg{width:10px;height:10px;stroke:var(--gray-500);fill:none;stroke-width:1.5}
+.tb-group{display:flex;border-radius:6px;overflow:hidden;border:1px solid var(--gray-200)}
+.tb-btn{padding:5px 8px;background:var(--white);border:none;cursor:pointer;font-family:var(--font);font-size:9px;font-weight:500;color:var(--gray-500);display:flex;align-items:center;gap:3px}
+.tb-btn.active{background:var(--black);color:var(--white)}
+.tb-btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tb-btn-solo{padding:5px 8px;background:var(--white);border:1px solid var(--gray-200);border-radius:6px;cursor:pointer;font-family:var(--font);font-size:9px;font-weight:500;color:var(--gray-500);display:flex;align-items:center;gap:3px}
+.tb-btn-solo svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.fab-space{position:absolute;top:10px;right:10px;z-index:10;display:flex;align-items:center;gap:4px;background:var(--white);color:var(--black);padding:6px 10px;border-radius:16px;font-size:10px;font-weight:600;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,0.12);border:1px solid var(--gray-200);font-family:var(--font)}
+.fab-space svg{width:12px;height:12px;stroke:var(--black);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.free-bar{display:flex;gap:4px;padding:8px 12px 16px;background:var(--white);border-top:1px solid var(--gray-100);flex-shrink:0}
+.free-btn{flex:1;padding:8px 4px;border-radius:8px;border:1px solid var(--gray-200);background:var(--white);cursor:pointer;text-align:center;font-family:var(--font)}
+.free-btn:hover{background:var(--gray-100)}
+.free-btn .fb-i svg{width:14px;height:14px;stroke:var(--black);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;margin:0 auto 2px;display:block}
+.free-btn .fb-l{font-size:9px;font-weight:500;color:var(--gray-700)}
+.cta-spacer{height:70px;flex-shrink:0}
+.cta-fixed{position:absolute;bottom:6px;left:6px;right:6px;z-index:35;background:var(--white);padding:6px 14px 14px;border-radius:0 0 26px 26px;border-top:1px solid var(--gray-100)}
+.cta-btn{width:100%;padding:10px;border-radius:10px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);background:var(--black);color:var(--white);transition:all 0.15s}
+.cta-btn:active{transform:scale(0.97)}
+.cta-ghost{background:transparent;color:var(--gray-500);font-size:10px;font-weight:400;border:none;padding:6px;width:100%;cursor:pointer}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,0.25);z-index:40;border-radius:26px;overflow:hidden;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity 0.2s}
+.sheet-bg.open{opacity:1;pointer-events:auto}
+.sheet{background:var(--white);width:100%;border-radius:16px 16px 0 0;transform:translateY(100%);transition:transform 0.3s cubic-bezier(0.32,0.72,0,1);max-height:80%;display:flex;flex-direction:column}
+.sheet-bg.open .sheet{transform:translateY(0)}
+.sheet-handle{padding:8px 0 4px;display:flex;justify-content:center}
+.sheet-handle div{width:36px;height:4px;background:var(--gray-200);border-radius:2px}
+.sheet-header{padding:4px 16px 8px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--gray-100)}
+.sheet-header h3{font-size:14px;font-weight:700;color:var(--black)}
+.sheet-close{width:26px;height:26px;border-radius:50%;border:1px solid var(--gray-200);background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:var(--gray-500)}
+.sheet-scroll{flex:1;overflow-y:auto;scrollbar-width:none}
+.sheet-scroll::-webkit-scrollbar{display:none}
+.pl{padding:0 16px}
+.plc{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--gray-100)}
+.plc:last-child{border-bottom:none}
+.plc-i{width:36px;height:36px;border-radius:8px;background:var(--gray-100);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--gray-700);flex-shrink:0}
+.plc-i.mi{background:var(--black);color:var(--white)}
+.plc-n{font-size:11px;font-weight:600;color:var(--black)}
+.plc-m{font-size:9px;color:var(--gray-500)}
+.plc-btn{padding:4px 6px;border-radius:5px;font-size:9px;font-weight:600;cursor:pointer;border:1px solid var(--gray-200);background:var(--white);color:var(--gray-700);font-family:var(--font)}
+.plc-p{font-size:11px;font-weight:600;color:var(--black);flex-shrink:0}
+.price-bar{padding:8px 16px;border-top:1px solid var(--gray-100);display:flex;justify-content:space-between;align-items:center}
+.price-bar .pbl{font-size:10px;color:var(--gray-500)}
+.price-bar .pbp{font-size:14px;font-weight:700;color:var(--black)}
+.price-bar .pbo{font-size:9px;color:var(--gray-300);text-decoration:line-through;margin-right:4px}
+.sheet-cta{padding:6px 16px 14px}
+.sheet-cta-btn{width:100%;padding:10px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);background:var(--black);color:var(--white)}
+.bubble{position:absolute;z-index:15;display:flex;align-items:center;gap:2px;background:var(--black);border-radius:20px;padding:4px;box-shadow:0 4px 16px rgba(0,0,0,0.2);opacity:0;transform:translateY(6px) scale(0.9);transition:all 0.2s cubic-bezier(0.34,1.56,0.64,1)}
+.bubble.show{opacity:1;transform:translateY(0) scale(1)}
+.bubble::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--black)}
+.bubble-btn{width:32px;height:32px;border-radius:50%;border:none;background:transparent;color:var(--white);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-family:var(--font)}
+.bubble-btn:hover{background:rgba(255,255,255,0.15)}
+.bubble-btn svg{width:14px;height:14px;stroke:var(--white);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bubble-btn span{font-size:7px;font-weight:500;color:rgba(255,255,255,0.7)}
+.bubble-div{width:1px;height:20px;background:rgba(255,255,255,0.15)}
+.bubble-name{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-weight:600;color:var(--black);background:var(--white);padding:2px 8px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,0.1)}
+.toast{position:absolute;top:50px;left:14px;right:14px;background:var(--black);color:var(--white);padding:8px 12px;border-radius:8px;font-size:11px;font-weight:500;text-align:center;z-index:50;animation:toastIn 0.3s}
+@keyframes toastIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.annotation{max-width:360px;width:100%;margin-top:16px;padding:12px 16px;border-radius:12px;background:var(--white);border:1px solid var(--gray-200);font-size:12px;color:var(--gray-700);line-height:1.6;text-align:center}
+.annotation b{color:var(--black);font-weight:600}
+.annotation .at{font-size:10px;font-weight:600;color:var(--gray-500);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="page-header"><h1>TotalSpace v2</h1><h2>미리보기 플로우</h2></div>
+<div class="scene-nav" id="sceneNav"></div>
+<div class="phone">
+  <div class="phone-inner" id="phoneInner">
+    <div class="nav-bar"><button class="back-btn" onclick="goBack()"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><span class="nav-title" id="navTitle"></span></div>
+    <div class="screen-area" id="screenArea"></div>
+    <div class="sheet-bg" id="sheetBg" onclick="if(event.target===this)closeSheet()"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-handle"><div></div></div><div class="sheet-header"><h3 id="sheetTitle"></h3><button class="sheet-close" onclick="closeSheet()">&times;</button></div><div class="sheet-scroll" id="sheetContent"></div></div></div>
+  </div>
+</div>
+<div class="annotation" id="ann"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+let S=0;const SL=['스토리','지도','도면','미리보기','로딩','메인배치','서브세트','자유배치'];
+let sel={addr:'서울시 강남구 역삼동 래미안 팰리스',pyeong:'25평',type:'기본형'};
+let PI=0;const P=[{name:'신혼부부의 첫 거실',style:'웜톤',items:['TV 65"','소파 3인','공청기','협탁','스탠드'],sc:0x8b8578,cc:0xd4c8b0},{name:'미니멀 원룸',style:'모던',items:['TV 55"','소파 2인','공청기','선반'],sc:0x9a9a9a,cc:0xe0e0e0},{name:'프리미엄 거실',style:'다크',items:['TV 83"','소파 4인','공청기','테이블','스탠드'],sc:0x4a4540,cc:0x6b6560}];
+const subSt=[false,false,false],subNm=['공청기','협탁','스탠드'];
+const SS=[{name:'에어케어',items:['공청기','협탁','스탠드'],sel:false},{name:'릴렉스',items:['가습기','TV선반','화분'],sel:false},{name:'스마트홈',items:['로봇청소기','스피커','조명'],sel:false}];
+let s3d,cam,ren,aId,cA=Math.PI/4,cP=0.6,cD=6.5,cT,dO=[],sO=null,dM='none',isD=false,pX=0,pY=0,rc,ms,dp,bO=null,vM='mini';
+
+function ann(t,x){document.getElementById('ann').innerHTML=`<div class="at">${t}</div>${x}`}
+function toast(m){const e=document.querySelector('.toast');if(e)e.remove();const t=document.createElement('div');t.className='toast';t.textContent=m;document.getElementById('phoneInner').appendChild(t);setTimeout(()=>t.remove(),2500)}
+function rNav(){document.getElementById('sceneNav').innerHTML=SL.map((l,i)=>`<button class="sn-dot${i===S?' on':i<S?' done':''}" onclick="go(${i})">${l}</button>`).join('')}
+function go(s){S=s;rNav();cl3D();closeSheet();const a=document.getElementById('screenArea');a.style.opacity='0';a.style.transition='opacity 0.15s';setTimeout(()=>{rS();a.style.opacity='1'},120)}
+function goBack(){if(S>0)go(S-1)}
+function rS(){[rStory,rMap,rFloor,rPreview,rLoad,rMain,rSub,rFree][S]()}
+function el(id){return document.getElementById(id)}
+
+/* 0:Story */
+function rStory(){document.getElementById('navTitle').textContent='3D 마이홈';document.getElementById('screenArea').innerHTML=`<div class="scroll-wrap">
+
+<!-- 2D/3D Viewer -->
+<div style="height:240px;position:relative;overflow:hidden" id="storyViewer">
+  <div id="sv2d" style="width:100%;height:100%;background:#E5E1DA;display:flex;align-items:center;justify-content:center">
+    <svg viewBox="0 0 300 200" style="width:80%;max-height:180px">
+      <rect x="1" y="1" width="298" height="198" rx="6" fill="none" stroke="#ccc"/>
+      <rect x="8" y="8" width="170" height="120" rx="4" fill="#f5f2ed" stroke="#d5d0c8"/>
+      <text x="93" y="55" text-anchor="middle" font-size="14" font-weight="600" fill="#888">거실</text>
+      <text x="93" y="72" text-anchor="middle" font-size="9" fill="#aaa">4.5m × 5.4m</text>
+      <rect x="8" y="132" width="170" height="60" rx="4" fill="#f5f2ed" stroke="#d5d0c8"/>
+      <text x="93" y="167" text-anchor="middle" font-size="14" font-weight="600" fill="#888">주방</text>
+      <rect x="182" y="8" width="110" height="88" rx="4" fill="#f5f2ed" stroke="#d5d0c8"/>
+      <text x="237" y="48" text-anchor="middle" font-size="14" font-weight="600" fill="#888">안방</text>
+      <rect x="182" y="100" width="110" height="92" rx="4" fill="#f5f2ed" stroke="#d5d0c8"/>
+      <text x="237" y="142" text-anchor="middle" font-size="11" fill="#aaa">작은방</text>
+      <rect x="65" y="1" width="30" height="7" rx="2" fill="#ccc"/>
+      <text x="80" y="16" text-anchor="middle" font-size="7" fill="#aaa">현관</text>
+    </svg>
+    <div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:9px;color:#aaa">대면형 주방 · 래미안 84m²</div>
+  </div>
+  <canvas id="svCanvas" style="width:100%;height:100%;display:none"></canvas>
+  <div style="position:absolute;top:8px;left:8px;display:flex;gap:3px;z-index:5">
+    <button id="svBtn3d" style="font-size:9px;padding:3px 10px;border-radius:12px;border:none;cursor:pointer;background:rgba(0,0,0,0.35);color:rgba(255,255,255,0.7)" onclick="toggleSV('3d')">3D</button>
+    <button id="svBtn2d" style="font-size:9px;padding:3px 10px;border-radius:12px;border:none;cursor:pointer;background:rgba(255,255,255,0.92);color:#1a1a1a;font-weight:600" onclick="toggleSV('2d')">2D</button>
+  </div>
+  <div style="position:absolute;bottom:8px;right:8px;font-size:8px;padding:2px 6px;border-radius:8px;background:rgba(0,0,0,0.5);color:#fff;z-index:5">래미안 84m²</div>
+  <div id="svHint" style="display:none;position:absolute;bottom:8px;left:8px;font-size:8px;padding:2px 6px;border-radius:8px;background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.7);z-index:5">↔ 드래그하여 회전</div>
+</div>
+
+<!-- Tags -->
+<div style="display:flex;gap:4px;padding:10px 14px;flex-wrap:wrap">
+<span style="font-size:9px;padding:2px 8px;border-radius:6px;background:#EEEDFE;color:#534AB7;font-weight:500">결혼 3년차</span>
+<span style="font-size:9px;padding:2px 8px;border-radius:6px;background:#E1F5EE;color:#0F6E56;font-weight:500">래미안 84m²</span>
+<span style="font-size:9px;padding:2px 8px;border-radius:6px;background:#FFF3E0;color:#854F0B;font-weight:500">맞벌이</span>
+<span style="font-size:9px;padding:2px 8px;border-radius:6px;background:#FCEBEB;color:#A32D2D;font-weight:500">주방 투자</span>
+</div>
+
+<!-- Persona -->
+<div style="padding:0 14px 10px">
+<p style="font-size:15px;font-weight:600;line-height:1.5;color:var(--black);margin-bottom:10px">"주방이 예쁘면 매일 요리하고 싶어질 줄 알았는데, 동선이 꼬이니까 결국 배달만 시키더라고요"</p>
+<div style="display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;background:var(--gray-100)">
+<div style="width:36px;height:36px;border-radius:50%;background:var(--white);border:0.5px solid var(--gray-200);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0">SY</div>
+<div><div style="font-size:11px;font-weight:600;color:var(--black)">서연 & 도현 부부</div><div style="font-size:9px;color:var(--gray-500)">결혼 3년차 · 맞벌이 · 서울</div>
+<div style="display:flex;gap:3px;margin-top:3px"><span style="font-size:8px;padding:1px 5px;border-radius:3px;background:var(--white);color:var(--gray-500);border:0.5px solid var(--gray-200)">첫 내 집</span><span style="font-size:8px;padding:1px 5px;border-radius:3px;background:var(--white);color:var(--gray-500);border:0.5px solid var(--gray-200)">주말 요리</span><span style="font-size:8px;padding:1px 5px;border-radius:3px;background:var(--white);color:var(--gray-500);border:0.5px solid var(--gray-200)">MMK 극선호</span></div></div>
+</div>
+</div>
+
+<div style="height:0.5px;background:var(--gray-200);margin:0 14px"></div>
+
+<!-- Story -->
+<div style="padding:14px">
+<p style="font-size:9px;font-weight:600;color:var(--gray-500);letter-spacing:0.5px;margin-bottom:8px">OUR STORY</p>
+<div style="margin-bottom:14px">
+<p style="font-size:13px;font-weight:600;color:var(--black);margin-bottom:6px;line-height:1.4">이 집에서 가장 돈을 많이 쓴 곳은?</p>
+<p style="font-size:11px;line-height:1.7;color:var(--gray-700)">주방이요. 공사비의 <em style="font-style:normal;color:var(--black);font-weight:500">1/3을 주방에 투자</em>했어요. MMK를 고른 이유는 <em style="font-style:normal;color:var(--black);font-weight:500">제일 비쌌지만 제일 마음에 들었거든요</em>.</p>
+</div>
+<div style="margin-bottom:14px">
+<p style="font-size:13px;font-weight:600;color:var(--black);margin-bottom:6px;line-height:1.4">원래 주방이 어떤 구조였어요?</p>
+<div style="height:100px;background:var(--gray-100);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--gray-500);font-size:9px;margin-bottom:4px;position:relative"><span>before: 기존 일자형 주방</span><span style="position:absolute;bottom:4px;left:6px;font-size:8px;padding:1px 6px;border-radius:3px;background:rgba(0,0,0,0.5);color:#fff">before</span></div>
+<p style="font-size:11px;line-height:1.7;color:var(--gray-700)">냉장고에서 인덕션까지 뒤돌아서 세 걸음. <em style="font-style:normal;color:var(--black);font-weight:500">주말에 같이 요리하는 게 스트레스</em>가 되더라고요.</p>
+</div>
+<div style="margin-bottom:14px">
+<p style="font-size:13px;font-weight:600;color:var(--black);margin-bottom:6px;line-height:1.4">어떻게 바꿨어요?</p>
+<p style="font-size:11px;line-height:1.7;color:var(--gray-700)">MMK 아일랜드를 넣으면서 <em style="font-style:normal;color:var(--black);font-weight:500">냉장고→인덕션→싱크대가 ㄱ자로 연결</em>. 3보 이내로 다 닿아요.</p>
+</div>
+</div>
+
+<!-- After Gallery -->
+<div style="padding:0 14px 10px">
+<p style="font-size:9px;font-weight:600;color:var(--gray-500);letter-spacing:0.5px;margin-bottom:8px">AFTER</p>
+<div style="height:120px;background:var(--gray-100);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--gray-500);font-size:9px;margin-bottom:4px;position:relative"><span>대면형 주방 전경</span><span style="position:absolute;bottom:4px;left:6px;font-size:8px;padding:1px 6px;border-radius:3px;background:rgba(0,0,0,0.5);color:#fff">주방 전경</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+<div style="height:80px;background:var(--gray-100);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--gray-500);font-size:8px">아일랜드</div>
+<div style="height:80px;background:var(--gray-100);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--gray-500);font-size:8px">빌트인 가전</div>
+<div style="height:80px;background:var(--gray-100);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--gray-500);font-size:8px">다이닝</div>
+<div style="height:80px;background:var(--gray-100);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--gray-500);font-size:8px">거실 연결</div>
+</div>
+</div>
+
+<!-- Nudge -->
+<div style="margin:0 14px 12px;padding:10px;border-radius:10px;background:var(--gray-100);display:flex;align-items:flex-start;gap:8px">
+<div style="width:28px;height:28px;border-radius:50%;background:var(--white);border:0.5px solid var(--gray-200);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px">🏠</div>
+<div style="flex:1"><div style="font-size:11px;font-weight:600;color:var(--black)">우리집 도면에도 이 배치, 들어갈까?</div><div style="font-size:9px;color:var(--gray-500);line-height:1.4;margin-top:2px">같은 24평이라도 도면마다 공간 크기가 달라요.</div></div>
+</div>
+
+<div style="height:0.5px;background:var(--gray-200);margin:0 14px"></div>
+
+<!-- Space: 다이닝&주방 -->
+<div style="padding:14px 14px 0">
+<p style="font-size:11px;font-weight:700;color:var(--black);margin-bottom:3px">#다이닝&주방</p>
+<p style="font-size:14px;font-weight:700;line-height:1.4;color:var(--black);margin-bottom:8px">보이는 수납이 오히려 더 예뻐졌어요</p>
+<div style="height:100px;background:var(--gray-100);border-radius:8px;margin-bottom:8px;display:flex;align-items:center;justify-content:center;color:var(--gray-500);font-size:9px">다이닝&주방 이미지</div>
+<p style="font-size:11px;line-height:1.7;color:var(--gray-700);margin-bottom:12px"><em style="font-style:normal;color:var(--black);font-weight:500">'보이는 수납'이 되니까 예뻐졌어요</em>. 식세기 돌아가는 소리는 <em style="font-style:normal;color:var(--black);font-weight:500">"저거 끝나면 나는 쉬면 된다"의 소리</em>에요.</p>
+</div>
+
+<!-- Space: 거실 -->
+<div style="padding:0 14px">
+<p style="font-size:11px;font-weight:700;color:var(--black);margin-bottom:3px">#거실</p>
+<p style="font-size:14px;font-weight:700;line-height:1.4;color:var(--black);margin-bottom:8px">퇴근 후 30분을 지키는 공간</p>
+<div style="height:100px;background:var(--gray-100);border-radius:8px;margin-bottom:8px;display:flex;align-items:center;justify-content:center;color:var(--gray-500);font-size:9px">거실 이미지</div>
+<p style="font-size:11px;line-height:1.7;color:var(--gray-700);margin-bottom:12px">퇴근하고 여기 앉아서 30분 멍 때리는 게 <em style="font-style:normal;color:var(--black);font-weight:500">하루 중 제일 좋은 시간</em>이에요.</p>
+</div>
+
+<!-- Space: 안방 -->
+<div style="padding:0 14px">
+<p style="font-size:11px;font-weight:700;color:var(--black);margin-bottom:3px">#안방</p>
+<p style="font-size:14px;font-weight:700;line-height:1.4;color:var(--black);margin-bottom:8px">잠만 자는 곳이니까 최대한 비웠어요</p>
+<div style="height:100px;background:var(--gray-100);border-radius:8px;margin-bottom:8px;display:flex;align-items:center;justify-content:center;color:var(--gray-500);font-size:9px">안방 이미지</div>
+<p style="font-size:11px;line-height:1.7;color:var(--gray-700);margin-bottom:12px">침대, 협탁, 무드등. 그게 끝이에요. <em style="font-style:normal;color:var(--black);font-weight:500">간접조명 넣으니까 호텔 같은 느낌</em>.</p>
+</div>
+
+<div style="height:0.5px;background:var(--gray-200);margin:0 14px"></div>
+
+<!-- Package -->
+<div style="padding:14px">
+<div style="border:0.5px solid var(--gray-200);border-radius:10px;padding:12px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px"><span style="font-size:13px;font-weight:600;color:var(--black)">가사 해방 스타터 패키지</span></div>
+<div style="display:flex;align-items:center;gap:6px;margin:6px 0 10px"><span style="font-size:9px;padding:2px 6px;border-radius:6px;background:#EEEDFE;color:#534AB7;font-weight:500">가전4 + 가구7 + 소품4</span><span style="font-size:12px;font-weight:600;color:#A32D2D">20%</span><span style="font-size:16px;font-weight:600;color:var(--black)">1,200만</span></div>
+<div style="border-top:0.5px solid var(--gray-200);padding-top:8px">
+<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:10px"><div style="display:flex;align-items:center;gap:6px"><div style="width:24px;height:24px;border-radius:4px;background:var(--gray-100)"></div><div><div style="font-weight:500;color:var(--black)">LG 오브제 냉장고</div><div style="color:var(--gray-500);font-size:9px">주방</div></div></div><span style="color:var(--gray-700)">298만</span></div>
+<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:10px"><div style="display:flex;align-items:center;gap:6px"><div style="width:24px;height:24px;border-radius:4px;background:var(--gray-100)"></div><div><div style="font-weight:500;color:var(--black)">LG 식기세척기</div><div style="color:var(--gray-500);font-size:9px">주방</div></div></div><span style="color:var(--gray-700)">189만</span></div>
+<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:10px"><div style="display:flex;align-items:center;gap:6px"><div style="width:24px;height:24px;border-radius:4px;background:var(--gray-100)"></div><div><div style="font-weight:500;color:var(--black)">LG StanbyME</div><div style="color:var(--gray-500);font-size:9px">거실</div></div></div><span style="color:var(--gray-700)">189만</span></div>
+<div style="text-align:center;padding:6px 0;font-size:10px;color:#2966A8;font-weight:500">+ 12개 더보기</div>
+</div>
+</div>
+</div>
+
+<div style="height:0.5px;background:var(--gray-200);margin:0 14px"></div>
+
+<!-- Other presets -->
+<div style="padding:14px">
+<div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:12px;font-weight:700;color:var(--black)">다른 프리셋</span><span style="font-size:10px;color:#2966A8;font-weight:500">더보기</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+<div style="border-radius:8px;overflow:hidden;border:0.5px solid var(--gray-200)"><div style="height:70px;background:var(--gray-100);display:flex;align-items:center;justify-content:center;color:var(--gray-500);font-size:8px">IMG</div><div style="padding:6px;font-size:10px;color:var(--gray-700);line-height:1.3">[거실] 패션 피플 부부의...</div></div>
+<div style="border-radius:8px;overflow:hidden;border:0.5px solid var(--gray-200)"><div style="height:70px;background:var(--gray-100);display:flex;align-items:center;justify-content:center;color:var(--gray-500);font-size:8px">IMG</div><div style="padding:6px;font-size:10px;color:var(--gray-700);line-height:1.3">[서재] 1인 프리랜서의...</div></div>
+</div>
+</div>
+
+<div class="cta-spacer"></div>
+</div>
+<div class="cta-fixed"><button class="cta-btn" onclick="openSheet('method')">우리 집에 적용하기</button></div>`;ann('스토리','2D 도면 / 3D 회전 뷰 전환. 스토리 + 패키지.')}
+
+let sv3dInit=false,svSc,svCam,svRen,svAId,svAng=0,svDrag=false,svPx=0;
+function toggleSV(mode){
+  const v2=el('sv2d'),cv=el('svCanvas'),b3=el('svBtn3d'),b2=el('svBtn2d'),ht=el('svHint');
+  if(mode==='2d'){v2.style.display='flex';cv.style.display='none';b2.style.background='rgba(255,255,255,0.92)';b2.style.color='#1a1a1a';b2.style.fontWeight='600';b3.style.background='rgba(0,0,0,0.35)';b3.style.color='rgba(255,255,255,0.7)';b3.style.fontWeight='400';ht.style.display='none';if(svAId)cancelAnimationFrame(svAId)}
+  else{v2.style.display='none';cv.style.display='block';b3.style.background='rgba(255,255,255,0.92)';b3.style.color='#1a1a1a';b3.style.fontWeight='600';b2.style.background='rgba(0,0,0,0.35)';b2.style.color='rgba(255,255,255,0.7)';b2.style.fontWeight='400';ht.style.display='block';if(!sv3dInit)initSV3D();else svAnimate()}
+}
+function initSV3D(){sv3dInit=true;const cv=el('svCanvas');const vw=el('storyViewer');const w=vw.clientWidth,h=vw.clientHeight;
+svSc=new THREE.Scene();svSc.background=new THREE.Color(0xf0ece6);
+svCam=new THREE.PerspectiveCamera(45,w/h,0.1,200);
+svRen=new THREE.WebGLRenderer({canvas:cv,antialias:true});svRen.setSize(w,h);svRen.setPixelRatio(Math.min(devicePixelRatio,2));svRen.shadowMap.enabled=true;
+svSc.add(new THREE.AmbientLight(0xffffff,0.55));const dl=new THREE.DirectionalLight(0xfff5e6,0.7);dl.position.set(8,15,8);dl.castShadow=true;svSc.add(dl);
+function bx(w2,h2,d2,c,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w2,h2,d2),new THREE.MeshStandardMaterial({color:c}));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;svSc.add(m)}
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(18,14),new THREE.MeshStandardMaterial({color:0xe8ddd0}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;svSc.add(fl);
+bx(18,3.5,0.12,0xf5f0ea,0,1.75,-7);bx(0.12,3.5,14,0xf5f0ea,-9,1.75,0);bx(0.12,3.5,14,0xf5f0ea,9,1.75,0);
+bx(2.4,0.4,0.9,0xc4b8a8,-5,0.2,-4);bx(2.4,0.5,0.15,0xd4c8b8,-5,0.65,-4.55);
+bx(0.06,1.3,0.35,0x2a2a2a,-7.5,0.65,-5.5);
+bx(1,0.04,0.5,0xd0c8b8,-5,0.35,-2.8);
+bx(3,0.08,1.2,0xb0a090,4,0.85,-4.5);bx(1,2.2,0.7,0xd9cfc2,7.5,1.1,-6.2);
+bx(1.8,0.06,0.9,0xb8a896,4,0.75,-2.5);
+bx(2,0.35,1.4,0xc9bfb0,4,0.18,4.5);bx(2,0.3,1.4,0xddd5c8,4,0.53,4.5);
+svCam.position.set(14,13,14);
+cv.addEventListener('pointerdown',e=>{svDrag=true;svPx=e.clientX});
+cv.addEventListener('pointermove',e=>{if(!svDrag)return;svAng+=(e.clientX-svPx)*0.008;svPx=e.clientX});
+cv.addEventListener('pointerup',()=>svDrag=false);
+svAnimate()}
+function svAnimate(){svAId=requestAnimationFrame(svAnimate);if(!svDrag)svAng+=0.002;const r=16;svCam.position.x+=(Math.sin(svAng)*r-svCam.position.x)*0.04;svCam.position.z+=(Math.cos(svAng)*r-svCam.position.z)*0.04;svCam.position.y+=(13-svCam.position.y)*0.04;svCam.lookAt(0,1,0);svRen.render(svSc,svCam)}
+
+/* 1:Map */
+function rMap(){document.getElementById('navTitle').textContent='평면도 찾기';document.getElementById('screenArea').innerHTML=`<div style="flex:1;display:flex;flex-direction:column"><div style="padding:6px 12px;background:var(--white);font-size:12px;color:var(--gray-500)">지도에서 우리집을 선택해 주세요</div><div style="padding:6px 12px;background:var(--white)"><div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid var(--gray-200);border-radius:10px;cursor:pointer" onclick="openSheet('addr')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gray-500)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span style="font-size:12px;color:var(--gray-300)">아파트, 오피스텔 주소 검색</span></div></div><div style="flex:1;position:relative;background:#E8E6E2"><svg viewBox="0 0 320 400" style="width:100%;height:100%;position:absolute"><rect width="320" height="400" fill="#EAE8E3"/><line x1="40" y1="0" x2="40" y2="400" stroke="#E0DDD6" stroke-width="10"/><line x1="180" y1="0" x2="180" y2="400" stroke="#E0DDD6" stroke-width="8"/><line x1="0" y1="70" x2="320" y2="70" stroke="#E0DDD6" stroke-width="8"/><line x1="0" y1="230" x2="320" y2="230" stroke="#E0DDD6" stroke-width="7"/><rect x="50" y="20" width="50" height="40" rx="3" fill="#DDDAD4"/><rect x="200" y="155" width="60" height="60" rx="3" fill="#DDDAD4"/></svg><div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-100%);z-index:3"><div style="width:16px;height:16px;border-radius:50%;background:var(--black);border:3px solid var(--white);box-shadow:0 2px 10px rgba(0,0,0,0.3);margin:0 auto"></div><div style="width:2px;height:12px;background:var(--black);margin:0 auto"></div></div><div style="position:absolute;top:calc(50% - 72px);left:50%;transform:translateX(-50%);background:var(--white);border-radius:10px;padding:8px 12px;box-shadow:0 2px 12px rgba(0,0,0,0.12);z-index:4"><div style="font-size:12px;font-weight:700;color:var(--black)">래미안 팰리스</div><div style="font-size:9px;color:var(--gray-500)">${sel.addr}</div><div style="font-size:9px;font-weight:600;color:var(--black);margin-top:4px;cursor:pointer">평면도 선택 ></div></div></div><div style="padding:10px 12px;background:var(--white);border-top:1px solid var(--gray-100)"><div style="display:flex;align-items:center;gap:10px"><div style="width:32px;height:32px;border-radius:8px;background:var(--gray-100);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--black)" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--black)">래미안 팰리스</div><div style="font-size:10px;color:var(--gray-500)">${sel.addr}</div></div></div></div><div style="padding:6px 12px 18px;background:var(--white)"><button class="cta-btn" onclick="go(2)">다음</button></div></div>`;ann('지도','지도 + 주소 핀 → "다음".')}
+
+/* 2:Floor */
+function rFloor(){document.getElementById('navTitle').textContent='도면 선택';
+  if(!sel.flipH)sel.flipH=false;if(!sel.flipV)sel.flipV=false;
+  const tx=sel.flipH?'scale(-1,1)':'';const ty=sel.flipV?'scale(1,-1)':'';const tr=[tx,ty].filter(Boolean).join(' ')||'';
+  const fp=`<svg viewBox="0 0 260 180"><g transform="${tr}" transform-origin="130 90">
+    <rect x="1" y="1" width="258" height="178" rx="4" fill="none" stroke="var(--gray-200)"/>
+    <rect x="6" y="6" width="150" height="116" rx="3" fill="#FAFAFA" stroke="var(--gray-300)"/>
+    <text x="81" y="55" text-anchor="middle" font-size="12" font-weight="600" fill="var(--gray-700)" ${tr?'transform="'+tr+'" transform-origin="81 55"':''}>거실</text>
+    <text x="81" y="71" text-anchor="middle" font-size="9" fill="var(--gray-500)" ${tr?'transform="'+tr+'" transform-origin="81 71"':''}>${sel.pyeong} ${sel.type}</text>
+    <rect x="6" y="126" width="150" height="48" rx="3" fill="#FAFAFA" stroke="var(--gray-300)"/>
+    <text x="81" y="154" text-anchor="middle" font-size="12" font-weight="600" fill="var(--gray-700)" ${tr?'transform="'+tr+'" transform-origin="81 154"':''}>주방</text>
+    <rect x="160" y="6" width="94" height="82" rx="3" fill="#FAFAFA" stroke="var(--gray-300)"/>
+    <text x="207" y="44" text-anchor="middle" font-size="12" font-weight="600" fill="var(--gray-700)" ${tr?'transform="'+tr+'" transform-origin="207 44"':''}>안방</text>
+    <rect x="160" y="92" width="94" height="82" rx="3" fill="#FAFAFA" stroke="var(--gray-300)"/>
+    <text x="207" y="130" text-anchor="middle" font-size="10" fill="var(--gray-500)" ${tr?'transform="'+tr+'" transform-origin="207 130"':''}>작은방</text>
+    <rect x="60" y="1" width="24" height="5" rx="1" fill="var(--gray-300)"/>
+    <text x="72" y="14" text-anchor="middle" font-size="7" fill="var(--gray-500)" ${tr?'transform="'+tr+'" transform-origin="72 14"':''}>현관</text>
+  </g></svg>`;
+  document.getElementById('screenArea').innerHTML=`<div class="scroll-wrap">
+    <div class="sel-section">
+      <div class="sel-section-title">우리집 도면을 선택하세요</div>
+      <div class="inline-row"><span class="inline-label">평수</span><div class="mini-chips">${['18평','25평','34평','42평'].map(p=>`<button class="mini-chip${sel.pyeong===p?' active':''}" onclick="sel.pyeong='${p}';go(2)">${p}</button>`).join('')}</div></div>
+    </div>
+    <div class="fp-wrap">
+      <div class="fp-head"><b>${sel.pyeong}</b>
+        <div style="display:flex;gap:3px;align-items:center">
+          <div style="display:flex;border-radius:4px;overflow:hidden;border:1px solid var(--gray-200)">
+            <button style="padding:2px 8px;font-size:8px;font-weight:${sel.type==='기본형'?'600':'400'};color:${sel.type==='기본형'?'var(--white)':'var(--gray-500)'};background:${sel.type==='기본형'?'var(--black)':'var(--white)'};border:none;cursor:pointer;font-family:var(--font)" onclick="sel.type='기본형';go(2)">기본형</button>
+            <button style="padding:2px 8px;font-size:8px;font-weight:${sel.type==='확장형'?'600':'400'};color:${sel.type==='확장형'?'var(--white)':'var(--gray-500)'};background:${sel.type==='확장형'?'var(--black)':'var(--white)'};border:none;cursor:pointer;font-family:var(--font)" onclick="sel.type='확장형';go(2)">확장형</button>
+          </div>
+          <button style="font-size:8px;padding:2px 6px;border-radius:4px;border:1px solid ${sel.flipH?'var(--black)':'var(--gray-200)'};background:${sel.flipH?'var(--black)':'var(--white)'};color:${sel.flipH?'var(--white)':'var(--gray-500)'};cursor:pointer;font-family:var(--font)" onclick="sel.flipH=!sel.flipH;go(2)">좌우</button>
+          <button style="font-size:8px;padding:2px 6px;border-radius:4px;border:1px solid ${sel.flipV?'var(--black)':'var(--gray-200)'};background:${sel.flipV?'var(--black)':'var(--white)'};color:${sel.flipV?'var(--white)':'var(--gray-500)'};cursor:pointer;font-family:var(--font)" onclick="sel.flipV=!sel.flipV;go(2)">상하</button>
+        </div>
+      </div>
+      <div class="fp-svg">${fp}</div>
+    </div>
+    <div class="cta-spacer"></div>
+  </div>
+  <div class="cta-fixed"><button class="cta-btn" onclick="go(3)">다음</button></div>`;
+  ann('도면','타이틀: 우리집 도면을 선택하세요.<br>도면 안에 기본형/확장형 탭 + 좌우/상하 반전.')}
+
+/* 3:Preview (NEW) */
+let pvView='top',pvLayout=0;
+const layouts=[
+  {name:'콤팩트',desc:'공간 활용 최대화',tv:[-1.2,0,-2.5],sf:[-0.3,0,-0.2],sub:[[2.8,0,-2.2],[1.8,0,0.8],[3.2,0,-0.8]]},
+  {name:'여유',desc:'넓은 동선과 개방감',tv:[-2.0,0,-2.5],sf:[0.5,0,1.2],sub:[[3.0,0,-2.2],[2.2,0,1.5],[3.5,0,0.2]]},
+  {name:'동선 우선',desc:'생활 동선 최적화',tv:[-0.5,0,-2.5],sf:[-2.0,0,0.5],sub:[[2.5,0,-1.5],[0.5,0,1.8],[3.2,0,0.5]]}
+];
+function rPreview(){document.getElementById('navTitle').textContent='배치 미리보기';const p=P[PI];const ly=layouts[pvLayout];
+document.getElementById('screenArea').innerHTML=`
+<div class="canvas-wrap" id="pv3d">
+  <div class="space-label">거실 · ${sel.pyeong} ${sel.type}</div>
+  <div style="position:absolute;top:6px;right:8px;z-index:5;display:flex;border-radius:5px;overflow:hidden;border:1px solid rgba(255,255,255,0.5);box-shadow:0 1px 4px rgba(0,0,0,0.1)">
+    <button style="padding:3px 8px;font-size:8px;font-weight:500;border:none;cursor:pointer;font-family:var(--font);background:${pvView==='top'?'rgba(0,0,0,0.7)':'rgba(255,255,255,0.85)'};color:${pvView==='top'?'#fff':'var(--gray-500)'}" onclick="pvView='top';cl3D();go(3)">탑뷰</button>
+    <button style="padding:3px 8px;font-size:8px;font-weight:500;border:none;cursor:pointer;font-family:var(--font);background:${pvView==='mini'?'rgba(0,0,0,0.7)':'rgba(255,255,255,0.85)'};color:${pvView==='mini'?'#fff':'var(--gray-500)'}" onclick="pvView='mini';cl3D();go(3)">미니홈</button>
+  </div>
+</div>
+<div style="padding:8px 14px 4px;background:var(--white);border-top:1px solid var(--gray-100)">
+  <div style="font-size:10px;font-weight:600;color:var(--gray-500);margin-bottom:5px">배치 옵션</div>
+  <div style="display:flex;gap:4px;margin-bottom:8px">${layouts.map((l,i)=>`<button style="flex:1;padding:6px 4px;border-radius:8px;border:1.5px solid ${i===pvLayout?'var(--black)':'var(--gray-200)'};background:${i===pvLayout?'var(--gray-100)':'var(--white)'};cursor:pointer;text-align:center;font-family:var(--font)" onclick="pvLayout=${i};cl3D();go(3)"><div style="font-size:10px;font-weight:600;color:var(--black)">${l.name}</div><div style="font-size:8px;color:var(--gray-500);margin-top:1px">${l.desc}</div></button>`).join('')}</div>
+</div>
+<div style="padding:0 14px 4px;background:var(--white)">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+    <div style="display:flex;align-items:center;gap:5px"><span style="font-size:9px;color:var(--gray-500)">프리셋</span><span style="font-size:9px;font-weight:600;color:var(--black)">${p.name}</span></div>
+    <button style="font-size:9px;color:var(--gray-500);cursor:pointer;background:none;border:none;text-decoration:underline;font-family:var(--font)" onclick="openSheet('presetPick')">다른 프리셋</button>
+  </div>
+  <div style="display:flex;gap:2px;flex-wrap:wrap">${p.items.map(it=>`<span style="font-size:8px;padding:2px 5px;border-radius:3px;background:var(--gray-100);color:var(--gray-700)">${it}</span>`).join('')}</div>
+</div>
+<div style="padding:4px 12px 14px;background:var(--white)">
+  <button class="cta-btn" onclick="go(4)">이대로 배치</button>
+</div>`;
+setTimeout(()=>{
+  if(pvView==='top'){cA=0;cP=1.25;cD=8}else{cA=Math.PI/5;cP=0.6;cD=7}
+  initPV('pv3d',p);
+},50);ann('미리보기','<b>배치 옵션</b>: 콤팩트/여유/동선 우선 탭 → 3D 즉시 변경.<br>탑뷰/미니홈 뷰 전환. "다른 프리셋" → 시트.')}
+
+function initPV(id,p){const c=el(id);if(!c)return;const w=c.clientWidth,h=c.clientHeight;cT=new THREE.Vector3(0,0.3,0);
+if(pvView==='top'){cA=0;cP=1.25;cD=8}else{cA=Math.PI/5;cP=0.6;cD=7}
+const ly=layouts[pvLayout];
+s3d=new THREE.Scene();s3d.background=new THREE.Color(0xeae7e0);cam=new THREE.PerspectiveCamera(38,w/h,0.1,100);uCam();ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(w,h);ren.setPixelRatio(Math.min(window.devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=0.9;c.appendChild(ren.domElement);
+s3d.add(new THREE.AmbientLight(0xfff8f0,0.65));const d=new THREE.DirectionalLight(0xffffff,0.55);d.position.set(4,8,6);d.castShadow=true;d.shadow.mapSize.set(1024,1024);d.shadow.camera.near=0.5;d.shadow.camera.far=25;d.shadow.camera.left=-6;d.shadow.camera.right=6;d.shadow.camera.top=6;d.shadow.camera.bottom=-6;s3d.add(d);s3d.add(new THREE.DirectionalLight(0xe8e0d0,0.25));s3d.add(new THREE.HemisphereLight(0xfff8f0,0xd0c8b8,0.3));
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(8,6),new THREE.MeshStandardMaterial({color:0xf0ece4,roughness:0.85}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;s3d.add(fl);
+const wm=new THREE.MeshStandardMaterial({color:0xfaf8f5,roughness:0.95,side:THREE.DoubleSide});const bw=new THREE.Mesh(new THREE.PlaneGeometry(8,3),wm);bw.position.set(0,1.5,-3);s3d.add(bw);const lw2=new THREE.Mesh(new THREE.PlaneGeometry(6,3),wm);lw2.position.set(-4,1.5,0);lw2.rotation.y=Math.PI/2;s3d.add(lw2);
+s3d.add(new THREE.GridHelper(8,16,0xe0dcd4,0xeae6de));
+// TV at layout position
+const tv=new THREE.Group();const scr=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.0,0.06),new THREE.MeshStandardMaterial({color:0x222222,roughness:0.2}));scr.position.set(0,1.2,0);scr.castShadow=true;tv.add(scr);const cab2=new THREE.Mesh(new THREE.BoxGeometry(2.0,0.35,0.5),new THREE.MeshStandardMaterial({color:p.cc,roughness:0.7}));cab2.position.set(0,0.175,0.1);cab2.castShadow=true;tv.add(cab2);tv.position.set(...ly.tv);s3d.add(tv);
+// Sofa at layout position
+const sf=new THREE.Group();const seat=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.35,0.85),new THREE.MeshStandardMaterial({color:p.sc,roughness:0.8}));seat.position.set(0,0.35,0);seat.castShadow=true;sf.add(seat);const back=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.45,0.12),new THREE.MeshStandardMaterial({color:p.sc,roughness:0.8}));back.position.set(0,0.7,-0.37);back.castShadow=true;sf.add(back);sf.position.set(...ly.sf);s3d.add(sf);
+// Sub products at layout positions
+const ap=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.24,0.9,20),new THREE.MeshStandardMaterial({color:0xf5f3f0,roughness:0.3}));ap.position.set(ly.sub[0][0],0.45,ly.sub[0][2]);ap.castShadow=true;s3d.add(ap);
+const tb=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.035,0.5),new THREE.MeshStandardMaterial({color:0xc8a87a,roughness:0.55}));tb.position.set(ly.sub[1][0],0.5,ly.sub[1][2]);tb.castShadow=true;s3d.add(tb);
+const lm=new THREE.Group();const pl=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,1.35),new THREE.MeshStandardMaterial({color:0x777777}));pl.position.set(0,0.68,0);lm.add(pl);const sh=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.22,0.2,20,1,true),new THREE.MeshStandardMaterial({color:0xf5efe5,roughness:0.9,side:THREE.DoubleSide}));sh.position.set(0,1.38,0);lm.add(sh);lm.position.set(ly.sub[2][0],0,ly.sub[2][2]);s3d.add(lm);
+// Rug centered between TV and sofa
+const rgx=(ly.tv[0]+ly.sf[0])/2,rgz=(ly.tv[2]+ly.sf[2])/2;
+const rg=new THREE.Mesh(new THREE.PlaneGeometry(2.5,1.8),new THREE.MeshStandardMaterial({color:0xd8d0c0,roughness:0.95}));rg.rotation.x=-Math.PI/2;rg.position.set(rgx,0.005,rgz);s3d.add(rg);
+(function a(){aId=requestAnimationFrame(a);if(ren&&s3d&&cam)ren.render(s3d,cam)})()}
+
+/* 4:Loading */
+function rLoad(){document.getElementById('navTitle').textContent='배치 준비';document.getElementById('screenArea').innerHTML=`<div class="loading-screen"><div class="loading-spinner"></div><div class="ls on" id="l0">도면 불러오는 중...</div><div class="ls" id="l1">거실 공간 분석 중...</div><div class="ls" id="l2">가전·가구 배치 중...</div><div class="lprog"><div class="lbar" id="lb" style="width:0%"></div></div></div>`;setTimeout(()=>{el('lb')&&(el('lb').style.width='33%');el('l0')&&(el('l0').className='ls dn');el('l1')&&(el('l1').className='ls on')},700);setTimeout(()=>{el('lb')&&(el('lb').style.width='66%');el('l1')&&(el('l1').className='ls dn');el('l2')&&(el('l2').className='ls on')},1400);setTimeout(()=>{el('lb')&&(el('lb').style.width='100%');el('l2')&&(el('l2').className='ls dn')},2100);setTimeout(()=>{if(S===4)go(7)},2800);ann('로딩','3단계 → 자유배치로 전환.')}
+
+/* 5:Main */
+function rMain(){document.getElementById('navTitle').textContent='거실 배치';document.getElementById('screenArea').innerHTML=`<div class="canvas-wrap" id="cv"><div class="space-label">3D 거실 · ${sel.pyeong}</div></div><div class="bottom-panel"><div class="panel-title">메인 배치 완료 <span class="badge bk">자동</span></div><div class="schips"><div class="schip"><span class="ck">&#10003;</span>TV</div><div class="schip"><span class="ck">&#10003;</span>소파</div></div></div><div style="padding:6px 12px 14px;background:var(--white);border-top:1px solid var(--gray-100);display:flex;flex-direction:column;gap:4px"><button class="cta-btn" onclick="go(6)">서브 세트 추가</button><button class="cta-ghost" onclick="go(7)">이대로 진행 →</button></div>`;setTimeout(()=>i3D('cv',true,[false,false,false],true),50);ann('메인배치','TV, 소파 자동 배치.')}
+
+/* 6:Sub */
+function rSub(){document.getElementById('navTitle').textContent='서브 세트';const tc=SS.filter(s=>s.sel).length;const sh=`<div style="display:flex;gap:4px">`+SS.map((s,i)=>{const sl=s.sel;return `<div class="sub-set${sl?' all-sel':''}" onclick="SS[${i}].sel=!SS[${i}].sel;go(6)" style="flex:1;margin:0;padding:6px;display:flex;flex-direction:column;gap:4px"><div style="display:flex;align-items:center;gap:4px"><div style="width:14px;height:14px;border-radius:50%;border:1.5px solid ${sl?'var(--black)':'var(--gray-200)'};background:${sl?'var(--black)':'var(--white)'};display:flex;align-items:center;justify-content:center;font-size:8px;color:${sl?'var(--white)':'transparent'};flex-shrink:0">${sl?'&#10003;':''}</div><div style="font-size:10px;font-weight:600;color:var(--black)">${s.name}</div></div><div style="display:flex;gap:2px;flex-wrap:wrap">${s.items.map(it=>`<span style="font-size:7px;padding:1px 3px;border-radius:3px;background:${sl?'var(--black)':'var(--gray-100)'};color:${sl?'var(--white)':'var(--gray-500)'}">${it}</span>`).join('')}</div></div>`}).join('')+`</div>`;
+document.getElementById('screenArea').innerHTML=`<div class="canvas-wrap" id="cv"><div class="space-label">서브 세트 배치</div></div><div class="bottom-panel"><div class="panel-title">서브 세트 <span class="badge">${tc}/3</span></div>${sh}</div><div style="padding:4px 12px 14px;background:var(--white);border-top:1px solid var(--gray-100)"><button class="cta-btn" onclick="subSt[0]=SS[0].sel;subSt[1]=SS[0].sel;subSt[2]=SS[0].sel;go(7)">${tc>0?'완료':'건너뛰기'}</button></div>`;setTimeout(()=>i3D('cv',true,[SS[0].sel,SS[0].sel,SS[0].sel],true),50);ann('서브세트','세트 탭 → 배치/해제.')}
+
+/* 7:Free */
+function rFree(){document.getElementById('navTitle').textContent='자유 배치';document.getElementById('screenArea').innerHTML=`<div class="top-toolbar"><div class="tb-space"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>거실</div><div style="display:flex;gap:3px"><div class="tb-group"><button class="tb-btn${vM==='fp'?' active':''}" onclick="vM='fp';cl3D();rFree();rNav()"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>1인칭</button><button class="tb-btn${vM==='mini'?' active':''}" onclick="vM='mini';cl3D();rFree();rNav()"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>미니홈</button></div><button class="tb-btn-solo" onclick="openSheet('export')"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>저장</button></div></div><div class="canvas-wrap" id="cv"><div class="space-label">${vM==='fp'?'1인칭':'미니홈'}</div><button class="fab-space" onclick="openSheet('spaces')"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>다른 공간</button></div><div class="free-bar"><button class="free-btn" onclick="openSheet('add')"><div class="fb-i"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div><div class="fb-l">제품 추가</div></button><button class="free-btn" onclick="openSheet('set')"><div class="fb-i"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="10" y1="3" x2="10" y2="18"/></svg></div><div class="fb-l">프리셋 변경</div></button><button class="free-btn" onclick="openSheet('list')"><div class="fb-i"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div><div class="fb-l">제품 목록</div></button></div>`;setTimeout(()=>{if(vM==='fp'){cP=0.15;cD=3.5;cA=Math.PI/2}else{cP=0.6;cD=6.5;cA=Math.PI/4}i3D('cv',true,subSt,false)},50);ann('자유배치','뷰 전환+저장. 플로팅: 다른 공간. 하단: 제품관리.')}
+
+/* 3D */
+function cl3D(){if(aId)cancelAnimationFrame(aId);if(ren){ren.dispose();ren=null}s3d=null;cam=null;dO=[];sO=null;bO=null;const b=el('bubblePopup');if(b)b.remove()}
+function uCam(){if(!cam||!cT)return;cam.position.set(cT.x+Math.sin(cA)*cD*Math.cos(cP),cD*Math.sin(cP),cT.z+Math.cos(cA)*cD*Math.cos(cP));cam.lookAt(cT)}
+function mD(g,n){g.userData.draggable=true;g.userData.productName=n;g.traverse(ch=>{if(ch.isMesh)dO.push(ch)})}
+function hB(){const b=el('bubblePopup');if(b)b.classList.remove('show');bO=null}
+function sB(o,sx,sy){const c=el('cv');if(!c)return;let b=el('bubblePopup');if(!b){b=document.createElement('div');b.id='bubblePopup';b.className='bubble';b.innerHTML=`<div class="bubble-name" id="bN"></div><button class="bubble-btn" onclick="if(bO)bO.rotation.y+=Math.PI/4;hB()"><svg viewBox="0 0 24 24"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 105.64-11.36L1 10"/></svg><span>회전</span></button><div class="bubble-div"></div><button class="bubble-btn" onclick="if(bO)toast(bO.userData.productName+' 정보');hB()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>정보</span></button><div class="bubble-div"></div><button class="bubble-btn" onclick="if(bO){const n=bO.userData.productName;hB();if(n==='TV'||n==='소파'){toast('메인 삭제 불가');return}s3d.remove(bO);toast(n+' 삭제')}"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg><span>삭제</span></button>`;c.appendChild(b)}const r=c.getBoundingClientRect();b.style.left=(sx-r.left-60)+'px';b.style.top=(sy-r.top-52)+'px';el('bN').textContent=o.userData.productName;bO=o;requestAnimationFrame(()=>b.classList.add('show'))}
+
+function i3D(id,showM,showS,showG){const c=el(id);if(!c)return;const w=c.clientWidth,h=c.clientHeight;cT=new THREE.Vector3(0,0.4,0);s3d=new THREE.Scene();s3d.background=new THREE.Color(0xeae7e0);cam=new THREE.PerspectiveCamera(40,w/h,0.1,100);uCam();ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(w,h);ren.setPixelRatio(Math.min(window.devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=0.9;c.appendChild(ren.domElement);
+s3d.add(new THREE.AmbientLight(0xfff8f0,0.65));const d=new THREE.DirectionalLight(0xffffff,0.55);d.position.set(4,8,6);d.castShadow=true;d.shadow.mapSize.set(1024,1024);d.shadow.camera.near=0.5;d.shadow.camera.far=25;d.shadow.camera.left=-6;d.shadow.camera.right=6;d.shadow.camera.top=6;d.shadow.camera.bottom=-6;s3d.add(d);s3d.add(new THREE.DirectionalLight(0xe8e0d0,0.25));s3d.add(new THREE.HemisphereLight(0xfff8f0,0xd0c8b8,0.3));
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(8,6),new THREE.MeshStandardMaterial({color:0xf0ece4,roughness:0.85}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;s3d.add(fl);const wm=new THREE.MeshStandardMaterial({color:0xfaf8f5,roughness:0.95,side:THREE.DoubleSide});const bw=new THREE.Mesh(new THREE.PlaneGeometry(8,3),wm);bw.position.set(0,1.5,-3);s3d.add(bw);const lw=new THREE.Mesh(new THREE.PlaneGeometry(6,3),wm);lw.position.set(-4,1.5,0);lw.rotation.y=Math.PI/2;s3d.add(lw);s3d.add(new THREE.GridHelper(8,16,0xe0dcd4,0xeae6de));
+const p=P[PI];if(showM){const tv=new THREE.Group();const scr=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.0,0.06),new THREE.MeshStandardMaterial({color:0x222222,roughness:0.2}));scr.position.set(0,1.2,0);scr.castShadow=true;tv.add(scr);const cab=new THREE.Mesh(new THREE.BoxGeometry(2.0,0.35,0.5),new THREE.MeshStandardMaterial({color:p.cc,roughness:0.7}));cab.position.set(0,0.175,0.1);cab.castShadow=true;tv.add(cab);tv.position.set(-1.2,0,-2.5);s3d.add(tv);mD(tv,'TV');
+const sf=new THREE.Group();const st=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.35,0.85),new THREE.MeshStandardMaterial({color:p.sc,roughness:0.8}));st.position.set(0,0.35,0);st.castShadow=true;sf.add(st);const bk=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.45,0.12),new THREE.MeshStandardMaterial({color:p.sc,roughness:0.8}));bk.position.set(0,0.7,-0.37);bk.castShadow=true;sf.add(bk);sf.position.set(-0.3,0,0.8);s3d.add(sf);mD(sf,'소파');
+const rg=new THREE.Mesh(new THREE.PlaneGeometry(2.5,1.8),new THREE.MeshStandardMaterial({color:0xd8d0c0,roughness:0.95}));rg.rotation.x=-Math.PI/2;rg.position.set(-0.3,0.005,-0.5);s3d.add(rg)}
+const sC=[[2.8,0,-2.2],[1.6,0,1.2],[3.2,0,0]];sC.forEach((pos,i)=>{if(showS[i]){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.24,0.9,20),new THREE.MeshStandardMaterial({color:0xf5f3f0,roughness:0.3}));b.position.set(0,0.45,0);b.castShadow=true;g.add(b);g.position.set(...pos);s3d.add(g);mD(g,subNm[i])}else if(showG){const gm=new THREE.MeshStandardMaterial({color:0xd8d4cc,transparent:true,opacity:0.2});const gb=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.45,0.45),gm);gb.position.set(pos[0],0.23,pos[2]);s3d.add(gb)}});
+rc=new THREE.Raycaster();ms=new THREE.Vector2();dp=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+let pts=new Map(),dP={x:0,y:0},dMv=false,pD0=0,pM=false;
+c.addEventListener('pointerdown',e=>{e.preventDefault();pts.set(e.pointerId,{x:e.clientX,y:e.clientY});dP={x:e.clientX,y:e.clientY};dMv=false;if(pts.size===1){const r=c.getBoundingClientRect();ms.x=((e.clientX-r.left)/r.width)*2-1;ms.y=-((e.clientY-r.top)/r.height)*2+1;rc.setFromCamera(ms,cam);const h=rc.intersectObjects(dO,true);if(h.length>0){let o=h[0].object;while(o.parent&&!o.userData.draggable)o=o.parent;if(o.userData.draggable){dM='product';sO=o;hB();return}}dM='orbit';isD=true;pX=e.clientX;pY=e.clientY;hB()}if(pts.size===2){dM='none';isD=false;const ps=[...pts.values()];pD0=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y);pM=true}});
+c.addEventListener('pointermove',e=>{e.preventDefault();pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(Math.abs(e.clientX-dP.x)>4||Math.abs(e.clientY-dP.y)>4)dMv=true;if(dM==='product'&&sO){const r=c.getBoundingClientRect();ms.x=((e.clientX-r.left)/r.width)*2-1;ms.y=-((e.clientY-r.top)/r.height)*2+1;rc.setFromCamera(ms,cam);const pt=new THREE.Vector3();rc.ray.intersectPlane(dp,pt);if(pt){sO.position.x=Math.max(-3.8,Math.min(3.8,pt.x));sO.position.z=Math.max(-2.8,Math.min(2.8,pt.z))}return}if(pts.size===2&&pM){const ps=[...pts.values()];const dd=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y);cD=Math.max(3,Math.min(12,6.5*(pD0/dd)));uCam();return}if(dM==='orbit'&&isD){cA+=(e.clientX-pX)*0.008;cP=Math.max(0.15,Math.min(1.3,cP-(e.clientY-pY)*0.005));pX=e.clientX;pY=e.clientY;uCam()}});
+const ep=e=>{pts.delete(e.pointerId);if(dM==='product'&&sO){if(!dMv)sB(sO,e.clientX,e.clientY);sO=null}if(pts.size<2)pM=false;if(pts.size===0){isD=false;dM='none'}};c.addEventListener('pointerup',ep);c.addEventListener('pointerleave',ep);
+c.addEventListener('wheel',e=>{e.preventDefault();cD=Math.max(3,Math.min(12,cD+e.deltaY*0.005));uCam()},{passive:false});
+(function a(){aId=requestAnimationFrame(a);if(ren&&s3d&&cam)ren.render(s3d,cam)})()}
+
+/* Sheets */
+function openSheet(m){document.getElementById('sheetBg').classList.add('open');const t=el('sheetTitle'),c=el('sheetContent');
+if(m==='method'){t.textContent='배치 방식';c.innerHTML=`<div style="padding:8px 16px;display:flex;flex-direction:column;gap:8px"><div style="padding:14px;border-radius:14px;border:1.5px solid var(--gray-200);cursor:pointer;display:flex;align-items:center;gap:12px" onclick="closeSheet();go(1)"><div style="width:44px;height:44px;border-radius:10px;background:var(--black);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="12" y1="3" x2="12" y2="12"/></svg></div><div><div style="font-size:14px;font-weight:600;color:var(--black)">우리집 도면 <span style="font-size:9px;background:var(--black);color:var(--white);padding:2px 5px;border-radius:3px;margin-left:4px">추천</span></div><div style="font-size:11px;color:var(--gray-500)">실제 평면도에 배치</div></div></div><div style="padding:14px;border-radius:14px;border:1.5px solid var(--gray-200);cursor:pointer;display:flex;align-items:center;gap:12px" onclick="closeSheet();setTimeout(()=>openSheet('emptySpace'),200)"><div style="width:44px;height:44px;border-radius:10px;background:var(--gray-100);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--gray-500)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="3"/></svg></div><div><div style="font-size:14px;font-weight:600;color:var(--black)">빈 공간</div><div style="font-size:11px;color:var(--gray-500)">도면 없이 공간 타입 선택</div></div></div></div>`}
+else if(m==='emptySpace'){t.textContent='빈 공간 선택';
+  let esPy=sel.esPy||'20평대';let esRoom=sel.esRoom||'';
+  const rooms20=[{name:'거실',size:'3.6m × 4.5m',area:'16.2㎡'},{name:'주방',size:'2.4m × 3.0m',area:'7.2㎡'},{name:'안방',size:'3.0m × 3.6m',area:'10.8㎡'}];
+  const rooms30=[{name:'거실',size:'4.5m × 5.4m',area:'24.3㎡'},{name:'주방',size:'3.0m × 3.6m',area:'10.8㎡'},{name:'안방',size:'3.6m × 4.2m',area:'15.1㎡'}];
+  const rooms=esPy==='20평대'?rooms20:rooms30;
+  c.innerHTML=`<div style="padding:10px 16px 6px">
+    <div style="font-size:11px;color:var(--gray-500);margin-bottom:8px">도면 없이 공간 타입을 선택하세요</div>
+    <div style="font-size:10px;font-weight:600;color:var(--gray-500);margin-bottom:5px">평형대</div>
+    <div style="display:flex;gap:4px;margin-bottom:12px">
+      <button style="flex:1;padding:8px;border-radius:8px;border:1.5px solid ${esPy==='20평대'?'var(--black)':'var(--gray-200)'};background:${esPy==='20평대'?'var(--black)':'var(--white)'};color:${esPy==='20평대'?'var(--white)':'var(--gray-700)'};font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font)" onclick="sel.esPy='20평대';sel.esRoom='';closeSheet();setTimeout(()=>openSheet('emptySpace'),200)">20평대</button>
+      <button style="flex:1;padding:8px;border-radius:8px;border:1.5px solid ${esPy==='30평대'?'var(--black)':'var(--gray-200)'};background:${esPy==='30평대'?'var(--black)':'var(--white)'};color:${esPy==='30평대'?'var(--white)':'var(--gray-700)'};font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font)" onclick="sel.esPy='30평대';sel.esRoom='';closeSheet();setTimeout(()=>openSheet('emptySpace'),200)">30평대</button>
+    </div>
+    <div style="font-size:10px;font-weight:600;color:var(--gray-500);margin-bottom:5px">공간 선택</div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      ${rooms.map(r=>{const on=sel.esRoom===r.name;return `<div style="padding:12px;border-radius:10px;border:1.5px solid ${on?'var(--black)':'var(--gray-200)'};background:${on?'var(--gray-100)':'var(--white)'};cursor:pointer;display:flex;align-items:center;justify-content:space-between" onclick="sel.esRoom='${r.name}';closeSheet();setTimeout(()=>openSheet('emptySpace'),200)">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:36px;height:36px;border-radius:8px;background:${on?'var(--black)':'var(--gray-100)'};color:${on?'var(--white)':'var(--gray-500)'};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600">${r.name.slice(0,1)}</div>
+          <div><div style="font-size:12px;font-weight:600;color:var(--black)">${r.name}</div><div style="font-size:9px;color:var(--gray-500);margin-top:1px">${r.size} · ${r.area}</div></div>
+        </div>
+        ${on?'<div style="width:16px;height:16px;border-radius:50%;background:var(--black);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--white)">&#10003;</div>':''}
+      </div>`}).join('')}
+    </div>
+    <div style="font-size:9px;color:var(--gray-300);margin-top:8px;text-align:center">* 방 사이즈는 제공되지 않습니다</div>
+  </div>
+  <div style="padding:8px 16px 14px">${sel.esRoom?`<button style="width:100%;padding:10px;border-radius:10px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);background:var(--black);color:var(--white)" onclick="sel.pyeong=sel.esPy==='20평대'?'25평':'34평';closeSheet();go(3)">다음</button>`:`<button style="width:100%;padding:10px;border-radius:10px;border:none;font-size:12px;font-weight:600;font-family:var(--font);background:var(--gray-200);color:var(--gray-500);cursor:default">공간을 선택하세요</button>`}</div>`}
+else if(m==='addr'){t.textContent='주소 변경';c.innerHTML=`<div style="padding:12px 16px"><div style="padding:8px 10px;border-radius:8px;background:var(--gray-100);font-size:12px;font-weight:600;margin-bottom:8px">${sel.addr}</div><input style="width:100%;padding:10px 12px;border:1.5px solid var(--gray-200);border-radius:10px;font-size:13px;font-family:var(--font);outline:none;margin-bottom:10px" id="nA" placeholder="새 주소"><div style="display:flex;gap:6px"><button style="flex:1;padding:10px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);border:1.5px solid var(--gray-200);background:var(--white)" onclick="closeSheet()">취소</button><button style="flex:1;padding:10px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);border:none;background:var(--black);color:var(--white)" onclick="const v=el('nA').value.trim();if(v)sel.addr=v;closeSheet();go(1)">변경</button></div></div>`}
+else if(m==='list'){t.textContent='제품 목록';c.innerHTML=`<div class="pl"><div class="plc"><div class="plc-i mi">TV</div><div class="plc-info"><div class="plc-n">LG OLED evo 65"</div><div class="plc-m">메인</div></div><div><button class="plc-btn">교체</button></div><div class="plc-p">289만</div></div><div class="plc"><div class="plc-i mi">소파</div><div class="plc-info"><div class="plc-n">오브제 소파</div><div class="plc-m">메인</div></div><div><button class="plc-btn">교체</button></div><div class="plc-p">148만</div></div></div><div class="price-bar"><div class="pbl">세트가</div><div><span class="pbo">555만</span><span class="pbp">498만</span></div></div><div class="sheet-cta"><button class="sheet-cta-btn" onclick="toast('구매 페이지로')">구매하기</button></div>`}
+else if(m==='set'){t.textContent='프리셋 변경';c.innerHTML=`<div style="padding:0 16px">${P.map((pr,i)=>`<div style="padding:10px;border-radius:10px;border:1.5px solid ${i===PI?'var(--black)':'var(--gray-200)'};margin-bottom:6px;cursor:pointer" onclick="PI=${i};closeSheet();go(S)"><div style="font-size:12px;font-weight:600">${pr.name}${i===PI?' <span style="font-size:8px;background:var(--black);color:var(--white);padding:1px 4px;border-radius:3px">현재</span>':''}</div><div style="font-size:10px;color:var(--gray-500)">${pr.style}</div></div>`).join('')}</div>`}
+else if(m==='add'){t.textContent='제품 추가';c.innerHTML=`<div style="padding:8px 16px"><input style="width:100%;padding:8px 10px;border:1.5px solid var(--gray-200);border-radius:8px;font-size:12px;font-family:var(--font);outline:none" placeholder="검색"></div><div class="pl"><div class="plc"><div class="plc-i">러그</div><div class="plc-info"><div class="plc-n">울 블렌드 러그</div></div><div><button class="plc-btn" style="color:var(--black);border-color:var(--black)">추가</button></div><div class="plc-p">28만</div></div></div>`}
+else if(m==='spaces'){t.textContent='공간 선택';c.innerHTML=`<div style="padding:8px 16px"><div style="border-radius:10px;overflow:hidden;border:1.5px solid var(--gray-200)"><div style="padding:6px 10px;background:var(--gray-100);font-size:10px"><b>${sel.pyeong} · ${sel.type}</b></div><div style="padding:8px"><svg viewBox="0 0 260 180" style="width:100%"><rect x="1" y="1" width="258" height="178" rx="4" fill="none" stroke="var(--gray-200)"/><rect x="6" y="6" width="150" height="116" rx="3" fill="#E8E8E8" stroke="var(--black)" stroke-width="2"/><text x="81" y="55" text-anchor="middle" font-size="11" font-weight="600" fill="var(--gray-700)">거실</text><text x="81" y="70" text-anchor="middle" font-size="8" fill="var(--gray-500)">배치됨</text><rect x="6" y="126" width="150" height="48" rx="3" fill="#FAFAFA" stroke="var(--gray-300)" onclick="closeSheet();toast('주방 배치 시작')" style="cursor:pointer"/><text x="81" y="154" text-anchor="middle" font-size="11" fill="var(--gray-500)">주방</text><rect x="160" y="6" width="94" height="82" rx="3" fill="#FAFAFA" stroke="var(--gray-300)" onclick="closeSheet();toast('방 배치 시작')" style="cursor:pointer"/><text x="207" y="44" text-anchor="middle" font-size="11" fill="var(--gray-500)">안방</text><rect x="160" y="92" width="94" height="82" rx="3" fill="#FAFAFA" stroke="var(--gray-300)"/><text x="207" y="130" text-anchor="middle" font-size="10" fill="var(--gray-500)">작은방</text></svg></div></div></div>`}
+else if(m==='presetPick'){t.textContent='프리셋 선택';c.innerHTML=`<div style="padding:8px 16px;font-size:11px;color:var(--gray-500);margin-bottom:4px">다른 프리셋을 선택하면 미리보기가 변경됩니다</div><div style="padding:0 16px">${P.map((pr,i)=>`<div style="padding:12px;border-radius:10px;border:1.5px solid ${i===PI?'var(--black)':'var(--gray-200)'};margin-bottom:8px;cursor:pointer;${i===PI?'background:var(--gray-100)':''};display:flex;gap:10px;align-items:center" onclick="PI=${i};closeSheet();go(3)"><div style="width:50px;height:50px;border-radius:8px;background:var(--gray-100);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:9px;color:var(--gray-500)">3D</div><div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--black);display:flex;align-items:center;gap:4px">${pr.name}${i===PI?' <span style="font-size:8px;background:var(--black);color:var(--white);padding:1px 4px;border-radius:3px">현재</span>':''}</div><div style="font-size:9px;color:var(--gray-500);margin-top:2px">${pr.style} · ${pr.items.length}개 제품</div><div style="display:flex;gap:2px;margin-top:4px;flex-wrap:wrap">${pr.items.map(it=>`<span style="font-size:7px;padding:1px 4px;border-radius:3px;background:${i===PI?'var(--black)':'var(--gray-200)'};color:${i===PI?'var(--white)':'var(--gray-500)'}">${it}</span>`).join('')}</div></div></div>`).join('')}</div>`}
+else if(m==='export'){t.textContent='내보내기';c.innerHTML=`<div style="padding:12px 16px;display:flex;flex-direction:column;gap:8px"><div style="padding:12px;border-radius:10px;border:1.5px solid var(--gray-200);cursor:pointer;display:flex;align-items:center;gap:10px" onclick="closeSheet();toast('이미지 저장됨')"><div style="width:36px;height:36px;border-radius:8px;background:var(--gray-100);display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gray-700)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div><div><div style="font-size:12px;font-weight:600">이미지 저장</div><div style="font-size:9px;color:var(--gray-500)">현재 뷰를 이미지로</div></div></div><div style="padding:12px;border-radius:10px;border:1.5px solid var(--gray-200);cursor:pointer;display:flex;align-items:center;gap:10px" onclick="closeSheet();toast('링크 복사됨')"><div style="width:36px;height:36px;border-radius:8px;background:var(--gray-100);display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gray-700)" stroke-width="1.5"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></div><div><div style="font-size:12px;font-weight:600">공유하기</div><div style="font-size:9px;color:var(--gray-500)">링크로 공유</div></div></div></div>`}
+}
+function closeSheet(){document.getElementById('sheetBg').classList.remove('open')}
+go(0);
+</script>
+</body>
+</html>
